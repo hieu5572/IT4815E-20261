@@ -1,0 +1,75 @@
+<mxfile host="Electron" agent="drawio">
+  <diagram id="fig1-architecture" name="Kien truc lab">
+    <mxGraphModel dx="1900" dy="1584" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="880" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c3" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Helvetica;fontSize=15;fontColor=#475569;fontStyle=1;" value="Một máy lab, các cổng host chỉ bind 127.0.0.1" vertex="1">
+          <mxGeometry height="30" width="600" x="46" y="58" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0F2FE;strokeColor=#0369A1;strokeWidth=2;verticalAlign=middle;align=center;fontFamily=Helvetica;fontSize=15;fontColor=#14213D;arcSize=10;" value="&lt;b&gt;Client&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot; color=&quot;#14213D&quot;&gt;Trình duyệt, curl&lt;br&gt;tools/wafctl.py&lt;br&gt;waf-lab/1.0&lt;/font&gt;" vertex="1">
+          <mxGeometry height="170" width="230" x="40" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" parent="1" style="rounded=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=#FFF7ED;strokeColor=#C2410C;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="520" width="590" x="420" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Helvetica;fontSize=14;fontColor=#9A3412;fontStyle=1;" value="waf (container) - owasp/modsecurity-crs:4.31.0" vertex="1">
+          <mxGeometry height="26" width="540" x="446" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#C2410C;strokeWidth=2;verticalAlign=middle;align=center;fontFamily=Helvetica;fontSize=14;fontColor=#14213D;arcSize=10;" value="&lt;b&gt;Nginx reverse proxy  :8080&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot; color=&quot;#14213D&quot;&gt;nhận request, proxy tới http://dvwa:80&lt;/font&gt;" vertex="1">
+          <mxGeometry height="90" width="516" x="456" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#C2410C;strokeWidth=2;verticalAlign=middle;align=center;fontFamily=Helvetica;fontSize=14;fontColor=#14213D;arcSize=10;" value="&lt;b&gt;ModSecurity v3 + OWASP CRS 4.31&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot; color=&quot;#14213D&quot;&gt;phase 1-2: kiểm tra request, cộng điểm anomaly&lt;br&gt;phase 3-4: kiểm tra response (nếu bật)&lt;br&gt;ngưỡng inbound 5 - PL1&lt;/font&gt;" vertex="1">
+          <mxGeometry height="140" width="516" x="456" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#C2410C;strokeWidth=2;verticalAlign=middle;align=center;fontFamily=Helvetica;fontSize=14;fontColor=#14213D;arcSize=10;" value="&lt;b&gt;Audit log JSON (stdout)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot; color=&quot;#14213D&quot;&gt;rule id, score, http_code, body (part C)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="100" width="516" x="456" y="490" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#15803D;strokeWidth=2;verticalAlign=middle;align=center;fontFamily=Helvetica;fontSize=14;fontColor=#14213D;arcSize=10;" value="&lt;b&gt;dvwa (container)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot; color=&quot;#14213D&quot;&gt;Apache + PHP 8.6, DVWA&lt;br&gt;mức bảo mật low, :80&lt;/font&gt;" vertex="1">
+          <mxGeometry height="130" width="370" x="1160" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#15803D;strokeWidth=2;verticalAlign=middle;align=center;fontFamily=Helvetica;fontSize=14;fontColor=#14213D;arcSize=10;" value="&lt;b&gt;dvwa-db (container)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot; color=&quot;#14213D&quot;&gt;MariaDB 10.11, :3306&lt;br&gt;volume dvwa-db-data&lt;/font&gt;" vertex="1">
+          <mxGeometry height="130" width="370" x="1160" y="450" as="geometry" />
+        </mxCell>
+        <mxCell id="c12" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=3;strokeColor=#0369A1;jettySize=auto;dashed=1;dashPattern=6 4;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="155" y="720" />
+              <mxPoint x="1560" y="720" />
+              <mxPoint x="1560" y="255" />
+            </Array>
+            <mxPoint x="155" y="470" as="sourcePoint" />
+            <mxPoint x="1530" y="255" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c13" edge="1" parent="1" source="c4" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=3;strokeColor=#0369A1;fontFamily=Helvetica;fontSize=12;fontColor=#0369A1;fontStyle=1;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.49;" target="c5" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Helvetica;fontSize=13;fontColor=#0369A1;fontStyle=1;" value="HTTP" vertex="1">
+          <mxGeometry height="24" width="120" x="284" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="c15" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Helvetica;fontSize=11;fontColor=#0369A1;fontStyle=1;" value="127.0.0.1:8080" vertex="1">
+          <mxGeometry height="22" width="132" x="280" y="396" as="geometry" />
+        </mxCell>
+        <mxCell id="c16" edge="1" parent="1" source="c7" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=3;strokeColor=#15803D;fontFamily=Helvetica;fontSize=12;fontColor=#15803D;fontStyle=1;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="c10" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c17" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Helvetica;fontSize=12;fontColor=#15803D;fontStyle=1;" value="http://dvwa:80" vertex="1">
+          <mxGeometry height="24" width="140" x="1000" y="222" as="geometry" />
+        </mxCell>
+        <mxCell id="c18" edge="1" parent="1" source="c10" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=3;strokeColor=#15803D;fontFamily=Helvetica;fontSize=12;fontColor=#15803D;fontStyle=1;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="c11" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c19" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Helvetica;fontSize=13;fontColor=#15803D;fontStyle=1;" value="3306" vertex="1">
+          <mxGeometry height="22" width="70" x="1352" y="368" as="geometry" />
+        </mxCell>
+        <mxCell id="c20" parent="1" style="rounded=0;html=1;strokeColor=none;fillColor=#F8FAFC;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Helvetica;fontSize=13;fontColor=#0369A1;fontStyle=1;" value="Truy cập trực tiếp 127.0.0.1:8081 (bỏ qua WAF, chỉ để so sánh)" vertex="1">
+          <mxGeometry height="40" width="420" x="630" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="c21" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Helvetica;fontSize=12;fontColor=#475569;fontStyle=0;" value="Mạng nội bộ docker compose: waf, dvwa, dvwa-db. Không publish cổng nào ra ngoài loopback." vertex="1">
+          <mxGeometry height="24" width="526" x="46" y="775" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
