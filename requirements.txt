@@ -1,0 +1,5 @@
+# Runtime deps for tools/wafctl.py. The tooling deliberately stays small:
+# stdlib + requests. Everything else (docker compose, Docker Desktop, SQL) is
+# expected to be installed on the machine, see docs/lab-setup.md.
+requests>=2.31,<3
+pytest>=8.0,<9
