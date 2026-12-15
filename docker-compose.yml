@@ -1,0 +1,86 @@
+# client -> waf:8080 -> dvwa:80 -> dvwa-db:3306
+# direct dvwa on 8081, for baselines only
+# WAF_ENGINE picks the state: Off, DetectionOnly, On
+
+name: modsec-crs-dvwa
+
+services:
+  waf:
+    image: owasp/modsecurity-crs:${CRS_TAG:-4.31.0-nginx-alpine-202612140612}
+    container_name: waf
+    restart: unless-stopped
+    depends_on:
+      dvwa:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WAF_PORT:-8080}:8080"
+    environment:
+      BACKEND: http://dvwa:80
+      PORT: "8080"
+      SERVER_NAME: localhost
+
+      # engine state
+      MODSEC_RULE_ENGINE: ${WAF_ENGINE:-On}
+
+      # CRS tuning, PARANOIA is the legacy alias
+      PARANOIA: ${BLOCKING_PARANOIA:-1}
+      BLOCKING_PARANOIA: ${BLOCKING_PARANOIA:-1}
+      DETECTION_PARANOIA: ${DETECTION_PARANOIA:-1}
+      ANOMALY_INBOUND: ${ANOMALY_INBOUND:-5}
+      ANOMALY_OUTBOUND: ${ANOMALY_OUTBOUND:-4}
+      REPORTING_LEVEL: ${REPORTING_LEVEL:-2}
+
+      # JSON audit log to stdout, C adds the request body
+      MODSEC_AUDIT_ENGINE: ${AUDIT_ENGINE:-On}
+      MODSEC_AUDIT_LOG_FORMAT: JSON
+      MODSEC_AUDIT_LOG_PARTS: ${AUDIT_LOG_PARTS:-ABCFHZ}
+    volumes:
+      - ./rules/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf:/etc/modsecurity.d/owasp-crs/rules/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf:ro
+      - ./rules/REQUEST-990-LAB-CUSTOM-RULES.conf:/etc/modsecurity.d/owasp-crs/rules/REQUEST-990-LAB-CUSTOM-RULES.conf:ro
+      - ./rules/RESPONSE-999-EXCLUSION-RULES-AFTER-CRS.conf:/etc/modsecurity.d/owasp-crs/rules/RESPONSE-999-EXCLUSION-RULES-AFTER-CRS.conf:ro
+
+  dvwa:
+    image: ghcr.io/digininja/dvwa:${DVWA_TAG:-latest}
+    container_name: dvwa
+    restart: unless-stopped
+    depends_on:
+      dvwa-db:
+        condition: service_healthy
+    environment:
+      DB_SERVER: dvwa-db
+      DB_DATABASE: dvwa
+      DB_USER: dvwa
+      DB_PASSWORD: ${DVWA_DB_PASSWORD:-p@ssw0rd}
+      DEFAULT_SECURITY_LEVEL: ${DVWA_SECURITY_LEVEL:-low}
+    ports:
+      - "127.0.0.1:${DVWA_PORT:-8081}:80"
+    volumes:
+      - ./docker/dvwa/zz-lab.ini:/usr/local/etc/php/conf.d/zz-lab.ini:ro
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 80) ? 0 : 1);"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  dvwa-db:
+    image: mariadb:${MARIADB_TAG:-10.11}
+    container_name: dvwa-db
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DVWA_DB_ROOT_PASSWORD:-rootpassword}
+      MARIADB_DATABASE: dvwa
+      MARIADB_USER: dvwa
+      MARIADB_PASSWORD: ${DVWA_DB_PASSWORD:-p@ssw0rd}
+    volumes:
+      - dvwa-db-data:/var/lib/mysql
+      - ./docker/db-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+volumes:
+  dvwa-db-data:

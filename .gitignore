@@ -1,0 +1,22 @@
+# local config and run artefacts
+.env
+evidence/
+runtime/
+
+# python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# editors / os
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+
+# nginx / modsecurity leftovers from running outside compose
+*.log
