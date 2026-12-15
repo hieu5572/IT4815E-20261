@@ -147,8 +147,6 @@ long version, including what we could not test, is in
 
 ## Team
 
-Group 13, IT4815E:
-
 - Trần Chí Hiếu - 20225572
 - Lê Duy Anh - 20225565
 
