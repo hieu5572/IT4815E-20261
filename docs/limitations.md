@@ -34,6 +34,25 @@ numbers: false positives at PL1 and at PL2, measured with the six benign request
 the direction of the trade off, not enough to estimate a false positive rate for a real
 application, which would need a real traffic corpus.
 
+## What the first run in the lab showed
+
+Measured on 2026-12-15 on the lab host, blocking paranoia level 1, anomaly threshold 5:
+
+- 12 of 12 attack payloads were blocked in the `On` state, 11 of 12 payloads had a visible
+  impact in `Off` and `DetectionOnly`, and 0 of 6 benign requests were blocked in any state.
+  The same 6 benign requests were also passed at paranoia level 2.
+- The rule ids that fired are not the textbook examples. `942100` matched every SQL payload,
+  the rest of the score came from CRS 4.31 rules such as `942190`, `942270` and `942360`.
+  The per payload list in `docs/results.md` comes from the audit log, not from expectations.
+- A manual probe found a false negative. `127.0.0.1 | id` reached the application at both
+  paranoia level 1 and level 2, while `127.0.0.1 | whoami` was blocked at level 1 and
+  `127.0.0.1 && id` was only blocked at level 2. Coverage depends on the command list inside
+  the rule set, not on the shell operator alone. This is the clearest argument that the WAF
+  does not replace input validation.
+- The latency run shows p99 close to 2 s in all three states while p95 stays under 50 ms.
+  That is one slow request per run, present with and without the WAF, most likely connection
+  setup on the Windows host. p95 is the number to compare.
+
 ## Encoding, parsing and body gaps
 
 CRS inspects what ModSecurity has been able to decode. Everything it cannot decode is
