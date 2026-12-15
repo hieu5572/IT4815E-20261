@@ -147,8 +147,13 @@ long version, including what we could not test, is in
 
 ## Team
 
-Group 13, two members. Work split: infrastructure and tooling, or rules, tuning
-and the compliance mapping. The report and the slides live outside this repo.
+Group 13, IT4815E:
+
+- Trần Chí Hiếu - 20225572
+- Lê Duy Anh - 20225565
+
+Work split: infrastructure and tooling, or rules, tuning and the compliance
+mapping. The report and the slides live outside this repo.
 
 ## License
 
