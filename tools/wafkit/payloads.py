@@ -56,7 +56,7 @@ ATTACKS = [
     _xss("xss-01", "Script tag", "<script>alert(1)</script>", ("941100", "941110")),
     _xss("xss-02", "Image onerror", "<img src=x onerror=alert(1)>", ("941160",)),
     _xss("xss-03", "Svg onload", "<svg/onload=alert(1)>", ("941160",)),
-    _lfi("lfi-01", "Relative traversal", "../../../../etc/passwd",
+    _lfi("lfi-01", "Relative traversal", "../../../../../etc/passwd",
          r"root:x:0:0", ("930100", "930110")),
     _lfi("lfi-02", "Absolute path", "/etc/passwd", r"root:x:0:0", ("930120",)),
     _lfi("lfi-03", "Php filter wrapper",
@@ -64,8 +64,8 @@ ATTACKS = [
          r"PD9waHA", ("930100", "930110")),
     _rce("rce-01", "Semicolon cat passwd", "127.0.0.1; cat /etc/passwd",
          r"root:x:0:0", ("932100", "932160")),
-    _rce("rce-02", "Pipe to id", "127.0.0.1 | id", r"uid=\d+", ("932100",)),
-    _rce("rce-03", "And whoami", "127.0.0.1 && whoami", r"www-data", ("932100",)),
+    _rce("rce-02", "Pipe to whoami", "127.0.0.1 | whoami", r"www-data", ("932100",)),
+    _rce("rce-03", "Semicolon uname", "127.0.0.1; uname -a", r"GNU/Linux", ("932100", "932160")),
 ]
 
 BENIGN_REQUESTS = [

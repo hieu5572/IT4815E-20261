@@ -41,7 +41,8 @@ def run_matrix(client, items):
             error = str(exc)[:70]
         elapsed = (time.time() - started) * 1000.0
         blocked = status in BLOCK_CODES
-        exploited = bool(item.marker) and bool(re.search(item.marker, body))
+        # marker is either a literal or a regex
+        exploited = bool(item.marker) and (item.marker in body or bool(re.search(item.marker, body)))
         if error:
             outcome = "error"
         elif blocked:
@@ -66,22 +67,33 @@ def run_matrix(client, items):
 
 
 def attach_rules(rows, records):
-    """Best effort match of audit records to rows by request uri."""
-    by_uri = {}
+    """Match audit records to rows by exact uri, plus body for POST."""
+    parsed = []
     for record in records:
-        key = (record.method or "").upper()
-        path = (record.uri or "").split("?")[0]
-        by_uri.setdefault((key, path), []).append(record)
+        tx = record.raw.get("transaction", {}) if isinstance(record.raw, dict) else {}
+        req = tx.get("request", {}) if isinstance(tx, dict) else {}
+        parsed.append((record, (record.method or "").upper(), req.get("body", "")))
+
     for row in rows:
         item = payloads.BY_ID.get(row["id"])
         if not item:
             continue
-        key = (item.method.upper(), item.path)
-        found = by_uri.get(key)
-        if not found:
-            continue
+        prep = requests.Request(
+            item.method,
+            "http://x" + item.path,
+            params=item.params or None,
+            data=item.data or None,
+        ).prepare()
+        want_uri = prep.path_url
+        want_body = prep.body or ""
         ids = []
-        for record in found:
+        for record, method, body in parsed:
+            if method != item.method.upper():
+                continue
+            if record.uri != want_uri:
+                continue
+            if item.method.upper() == "POST" and body != want_body:
+                continue
             ids.extend(audit.rule_ids(record))
         row["matched"] = sorted(set(ids))
 

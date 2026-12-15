@@ -2,6 +2,7 @@
 """Lab CLI. See README for the subcommands."""
 
 import argparse
+import platform
 import subprocess
 import sys
 import time
@@ -96,7 +97,9 @@ def cmd_status(args, settings):
 
 
 def cmd_logs(args, settings):
-    get_compose(settings).logs(follow=args.follow, tail=args.tail)
+    proc = get_compose(settings).logs(follow=args.follow, tail=args.tail)
+    if not args.follow and getattr(proc, "stdout", None):
+        print(proc.stdout, end="")
 
 
 def cmd_setup(args, settings):
@@ -160,6 +163,7 @@ def cmd_evidence(args, settings):
     runs = []
     benches = []
     meta = {
+        "host": platform.node() or "local",
         "crs_tag": settings.env.get("CRS_TAG", ""),
         "dvwa_tag": settings.env.get("DVWA_TAG", ""),
         "paranoia": str(args.paranoia or settings.paranoia),

@@ -38,16 +38,27 @@ class Compose:
             env.update({k: str(v) for k, v in extra.items()})
         return env
 
-    def run(self, *args, extra_env=None, capture=False, check=True):
+    def run(self, *args, extra_env=None, capture=False, check=True, merge=False):
         cmd = [self.docker, "compose", "-f", str(self.s.compose_file)] + list(args)
         if capture:
-            proc = subprocess.run(
-                cmd,
-                cwd=str(self.s.root),
-                env=self._env(extra_env),
-                capture_output=True,
-                text=True,
-            )
+            if merge:
+                # logs go to stderr, keep them in stdout
+                proc = subprocess.run(
+                    cmd,
+                    cwd=str(self.s.root),
+                    env=self._env(extra_env),
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT,
+                    text=True,
+                )
+            else:
+                proc = subprocess.run(
+                    cmd,
+                    cwd=str(self.s.root),
+                    env=self._env(extra_env),
+                    capture_output=True,
+                    text=True,
+                )
             if check and proc.returncode != 0:
                 raise ComposeError(proc.stderr.strip() or proc.stdout.strip())
             return proc
@@ -87,10 +98,10 @@ class Compose:
         if follow:
             args.append("-f")
         args.append(service)
-        return self.run(*args, capture=not follow)
+        return self.run(*args, capture=not follow, merge=True)
 
     def dump_logs(self, target, service="waf"):
-        text = self.run("logs", "--no-color", "--no-log-prefix", service, capture=True).stdout
+        text = self.run("logs", "--no-color", "--no-log-prefix", service, capture=True, merge=True).stdout
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(text, encoding="utf-8")
         return target

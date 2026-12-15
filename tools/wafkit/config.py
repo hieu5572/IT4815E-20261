@@ -31,7 +31,8 @@ class Settings:
         self.compose_file = ROOT / "docker-compose.yml"
         self.waf_port = e.get("WAF_PORT", "8080")
         self.dvwa_port = e.get("DVWA_PORT", "8081")
-        self.base_url = e.get("WAF_BASE_URL", "http://127.0.0.1:%s" % self.waf_port)
+        # localhost keeps the Host header non numeric, 127.0.0.1 trips CRS 920350
+        self.base_url = e.get("WAF_BASE_URL", "http://localhost:%s" % self.waf_port)
         self.direct_url = e.get("DVWA_BASE_URL", "http://127.0.0.1:%s" % self.dvwa_port)
         self.user = e.get("DVWA_USER", "admin")
         self.password = e.get("DVWA_PASSWORD", "password")
