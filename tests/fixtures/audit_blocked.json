@@ -1,0 +1,78 @@
+{
+  "transaction": {
+    "client_ip": "172.18.0.1",
+    "time_stamp": "Tue Dec 15 10:12:44 2026",
+    "server_id": "8f2c1e9a4b7d6c30",
+    "client_port": 51234,
+    "host_ip": "172.18.0.4",
+    "host_port": 8080,
+    "unique_id": "1765792364123456",
+    "request": {
+      "method": "GET",
+      "http_version": "1.1",
+      "uri": "/vulnerabilities/sqli/?id=1%27+OR+%271%27%3D%271",
+      "headers": {
+        "Host": "localhost:8080",
+        "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) wafkit/0.1",
+        "Accept": "text/html,application/xhtml+xml",
+        "Cookie": "PHPSESSID=lab7c2f1d9e; security=low"
+      }
+    },
+    "response": {
+      "http_code": 403,
+      "headers": {
+        "Content-Type": "text/html; charset=utf-8",
+        "Content-Length": "146"
+      },
+      "body": "<html><head><title>403 Forbidden</title></head><body><h1>403 Forbidden</h1></body></html>"
+    },
+    "producer": {
+      "modsecurity": "ModSecurity v3.0.12 (Linux)",
+      "connector": "ModSecurity-nginx v1.0.3",
+      "secrules": "OWASP_CRS/4.31.0",
+      "engine": "On"
+    },
+    "messages": [
+      {
+        "message": "SQL Injection Attack Detected via libinjection",
+        "details": {
+          "match": "1' OR '1'='1",
+          "reference": "v942100,1",
+          "ruleId": "942100",
+          "file": "REQUEST-942-APPLICATION-ATTACK-SQLI.conf",
+          "lineNumber": "46",
+          "data": "Matched Data: 1' OR '1'='1 found within ARGS:id: 1' OR '1'='1",
+          "severity": "CRITICAL",
+          "verdict": "deny",
+          "tags": [
+            "application-multi",
+            "language-multi",
+            "platform-multi",
+            "attack-sqli",
+            "OWASP_CRS",
+            "paranoia-level/1"
+          ]
+        }
+      },
+      {
+        "message": "Inbound Anomaly Score Exceeded (Total Score: 5)",
+        "details": {
+          "match": "5",
+          "reference": "v949110,1",
+          "ruleId": "949110",
+          "file": "REQUEST-949-BLOCKING-EVALUATION.conf",
+          "lineNumber": "88",
+          "data": "Inbound Anomaly Score Exceeded (Total Score: 5)",
+          "severity": "CRITICAL",
+          "verdict": "deny",
+          "tags": [
+            "anomaly-evaluation",
+            "OWASP_CRS"
+          ]
+        }
+      }
+    ],
+    "is_interrupted": true,
+    "action": "deny"
+  }
+}
