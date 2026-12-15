@@ -1,6 +1,7 @@
 # ModSecurity CRS lab
 
-Web application firewall lab for the midterm project of IT4815E. ModSecurity v3 with OWASP CRS 4.31 sits in front of DVWA inside
+Web application firewall lab for the midterm project of IT4815E (IP Network and
+Design). ModSecurity v3 with OWASP CRS 4.31 sits in front of DVWA inside
 docker compose, and a small Python tool drives the attacks and collects the
 evidence.
 
